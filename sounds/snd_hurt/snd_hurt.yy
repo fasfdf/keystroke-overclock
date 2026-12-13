@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.1920,
+  "duration":0.19199547,
   "exportDir":"",
   "name":"snd_hurt",
   "parent":{

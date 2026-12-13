@@ -129,7 +129,7 @@ function shortcut_sockets(_id)
 
 function shortcut_state()
 {
-    if (!instance_exists(obj_game)) return undefined;
+    if (!instance_exists(obj_game) || room == rm_menu) return undefined;
     var _r = obj_game.run;
     if (!variable_struct_exists(_r, "sc"))
     {

@@ -20,6 +20,9 @@ function ui_text_width(_str)
 function ui_text_draw(_x, _y, _str, _col = c_white, _alpha = 1)
 {
     var _s = string_upper(_str);
+	draw_set_font(global.sprite_fonts.pixel);
+	draw_text_colour(round(_x), round(_y), _s, _col, _col, _col, _col, _alpha);
+	/*
     var _map = ui_font_map();
     var _adv = ui_font_advance();
     var _cx = round(_x);
@@ -33,12 +36,17 @@ function ui_text_draw(_x, _y, _str, _col = c_white, _alpha = 1)
         }
         else _cx += UI_FONT_SPACE;
     }
+	*/
 }
 
 /// Text drawn at a whole-number scale with a dark drop outline, for callouts.
 function ui_text_draw_scaled(_x, _y, _str, _scale, _col = c_white, _alpha = 1)
 {
     var _s = string_upper(_str);
+	draw_set_font(global.sprite_fonts.pixel);
+	draw_text_transformed_color(round(_x) + _scale, round(_y) + _scale, _s, _scale, _scale, 0, c_black, c_black, c_black, c_black, _alpha);
+	draw_text_transformed_color(round(_x), round(_y), _s, _scale, _scale, 0, _col, _col, _col, _col, _alpha);
+	/*
     var _map = ui_font_map();
     var _adv = ui_font_advance();
     for (var _pass = 0; _pass < 2; _pass++)
@@ -57,6 +65,7 @@ function ui_text_draw_scaled(_x, _y, _str, _scale, _col = c_white, _alpha = 1)
             else _cx += UI_FONT_SPACE * _scale;
         }
     }
+	*/
 }
 
 /// Text centred on x, top at y.
@@ -246,4 +255,48 @@ function ui_draw_links(_ex, _rects, _alpha)
     }
     draw_set_alpha(1);
     draw_set_colour(c_white);
+}
+
+function ui_start_transition(_target_room, _on_switch = undefined)
+{
+    var _tr = instance_find(obj_transition, 0);
+    if (_tr == noone)
+    {
+        _tr = instance_create_depth(0, 0, -15000, obj_transition);
+    }
+    with (_tr)
+    {
+        phase = "in";
+        timer = 0;
+        target_room = _target_room;
+        on_switch = _on_switch;
+    }
+}
+
+function ui_return_to_main_menu()
+{
+    var _menu_room = asset_get_index("rm_main_menu");
+    if (_menu_room < 0 || !room_exists(_menu_room)) _menu_room = asset_get_index("rm_menu");
+    if (_menu_room < 0 || !room_exists(_menu_room)) _menu_room = room;
+
+    ui_start_transition(_menu_room, function() {
+        display_set_gui_size(GUI_W, GUI_H);
+        if (instance_exists(obj_game))
+        {
+            with (obj_game)
+            {
+                world_hold = false;
+                world_freeze = 0;
+                debug_typing = false;
+                menu_cooldown = 0;
+                callout_timer = 0;
+                debug_toast_timer = 0;
+            }
+        }
+        if (asset_get_type("obj_pause") == asset_object && instance_exists(obj_pause)) with (obj_pause) instance_destroy();
+        if (asset_get_type("obj_board_menu") == asset_object && instance_exists(obj_board_menu)) with (obj_board_menu) instance_destroy();
+        if (asset_get_type("obj_choice") == asset_object && instance_exists(obj_choice)) with (obj_choice) instance_destroy();
+        if (asset_get_type("obj_win") == asset_object && instance_exists(obj_win)) with (obj_win) instance_destroy();
+        if (asset_get_type("obj_crash") == asset_object && instance_exists(obj_crash)) with (obj_crash) instance_destroy();
+    });
 }

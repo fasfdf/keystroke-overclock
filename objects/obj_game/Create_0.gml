@@ -127,8 +127,11 @@ restart_run = function()
     if (room == rm_test_office) room_restart(); else room_goto(rm_floor);
 };
 
-new_run((room == rm_tutorial) ? 0 : 1);
-if (room != rm_tutorial) give_essential_keys();
+if (room != rm_menu)
+{
+    new_run((room == rm_tutorial) ? 0 : 1);
+    if (room != rm_tutorial) give_essential_keys();
+}
 
 world_hold = false;     // world objects skip their Step while true (world_paused)
 world_freeze = 0;       // Esc's Emergency Abort: frames of frozen time left

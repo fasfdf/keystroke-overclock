@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.2784,
+  "duration":0.2784127,
   "exportDir":"",
   "name":"snd_bell",
   "parent":{

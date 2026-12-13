@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.2898,
+  "duration":0.28984126,
   "exportDir":"",
   "name":"snd_pickup",
   "parent":{

@@ -2,7 +2,7 @@
 if (instance_exists(obj_player) && run.floor_room != room) floor_begin();
 
 /// The physical Esc key is always pause. Menus and panels use it to close themselves first.
-if (!ui_was_open && !debug_typing && keyboard_check_pressed(vk_escape) && !instance_exists(obj_pause) && !instance_exists(obj_ride) && !instance_exists(obj_win))
+if (!ui_was_open && !debug_typing && keyboard_check_pressed(vk_escape) && !instance_exists(obj_pause) && !instance_exists(obj_ride) && !instance_exists(obj_win) && !instance_exists(obj_main_menu))
 {
     instance_create_depth(0, 0, -9500, obj_pause);
 }

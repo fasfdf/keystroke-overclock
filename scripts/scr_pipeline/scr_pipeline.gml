@@ -1216,7 +1216,9 @@ function pipeline_draw(_s)
     switch (_s.look)
     {
         case "plain":       // no keycaps: a small grey click
-            draw_set_colour(make_colour_rgb(150, 150, 165));
+            draw_set_colour(make_colour_rgb(150/4, 150/4, 165/4));
+            draw_circle(_x, _y, max(1, _r * 0.8) * 2, false);
+			draw_set_colour(make_colour_rgb(150, 150, 165));
             draw_circle(_x, _y, max(1, _r * 0.8), false);
             break;
         case "tack":        // T: a silver pin with a red head

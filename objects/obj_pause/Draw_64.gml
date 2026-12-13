@@ -16,4 +16,5 @@ if (board_has_tag("ABORT_NOVA"))
     var _left = (floor_uses("ABORT_NOVA") >= 1) ? "USED THIS FLOOR" : "READY";
     ui_text_draw_centred(GUI_W / 2, GUI_H / 2 + 20, "EMERGENCY ABORT (ESC KEYCAP): " + _left, make_colour_rgb(200, 200, 215));
 }
+ui_text_draw_centred(GUI_W / 2, GUI_H / 2 + 54, "M: MAIN MENU", make_colour_rgb(255, 222, 130));
 draw_set_colour(c_white);

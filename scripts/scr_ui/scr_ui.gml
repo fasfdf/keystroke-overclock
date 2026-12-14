@@ -21,7 +21,7 @@ function ui_text_draw(_x, _y, _str, _col = c_white, _alpha = 1)
 {
     var _s = string_upper(_str);
 	draw_set_font(global.sprite_fonts.pixel);
-	draw_text_colour(round(_x), round(_y), _s, _col, _col, _col, _col, _alpha);
+	draw_text_colour(_x, _y, _s, _col, _col, _col, _col, _alpha);
 	/*
     var _map = ui_font_map();
     var _adv = ui_font_advance();
@@ -71,6 +71,14 @@ function ui_text_draw_scaled(_x, _y, _str, _scale, _col = c_white, _alpha = 1)
 /// Text centred on x, top at y.
 function ui_text_draw_centred(_x, _y, _str, _col = c_white, _alpha = 1)
 {
+    ui_text_draw(_x - floor(ui_text_width(_str) / 2), _y, _str, _col, _alpha);
+}
+
+function ui_text_draw_centred_outline(_x, _y, _str, _col = c_white, _alpha = 1, _outline = c_black)
+{
+	for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+            if (dx != 0 || dy != 0) ui_text_draw(_x - floor(ui_text_width(_str) / 2) + dx, _y + dy, _str, _outline, _alpha);
     ui_text_draw(_x - floor(ui_text_width(_str) / 2), _y, _str, _col, _alpha);
 }
 
@@ -287,6 +295,7 @@ function ui_return_to_main_menu()
             {
                 world_hold = false;
                 world_freeze = 0;
+                tut_from_menu = false;
                 debug_typing = false;
                 menu_cooldown = 0;
                 callout_timer = 0;

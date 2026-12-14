@@ -46,8 +46,44 @@ cfg = {
     bg_col_accent : make_colour_rgb(140, 235, 255),
 };
 
+get_continue_sub = function(_has_save, _floor)
+{
+    if (!_has_save) return "NO SAVED SESSION";
+    if (_floor >= BOSS_FLOOR) return "RESUME TOP FLOOR";
+    return "RESUME FLOOR " + string(_floor);
+};
+
+refresh_save_state = function()
+{
+    ini_open(SAVE_FILE);
+    tutorial_done = (ini_read_real("tutorial", "floor_done", 0) == 1);
+    master_vol = clamp(ini_read_real("settings", "master_vol", 1.0), 0, 1);
+    ini_close();
+
+    var _g = instance_find(obj_game, 0);
+    has_save = (_g != noone) ? _g.has_saved_run() : false;
+    var _saved_fl = (_g != noone) ? _g.saved_run_floor() : 0;
+
+    if (variable_instance_exists(id, "menus") && is_struct(menus) && variable_struct_exists(menus, "main"))
+    {
+        var _main = menus.main;
+        for (var i = 0; i < array_length(_main); i++)
+        {
+            if (_main[i].label == "NEW GAME")
+            {
+                _main[i].sub = tutorial_done ? "START NEW RUN (FLOOR 1)" : "START GAME";
+            }
+            else if (_main[i].label == "CONTINUE")
+            {
+                _main[i].enabled = has_save;
+                _main[i].sub = get_continue_sub(has_save, _saved_fl);
+            }
+        }
+    }
+};
+
 ini_open(SAVE_FILE);
-has_save = (ini_read_real("save", "has_save", 0) == 1);
+has_save = false;
 tutorial_done = (ini_read_real("tutorial", "floor_done", 0) == 1);
 master_vol = clamp(ini_read_real("settings", "master_vol", 1.0), 0, 1);
 ini_close();
@@ -87,6 +123,9 @@ get_slider_layout = function(_item, _off, _is_hi)
 
 start_game = function(_mode) {
     if (starting_game) return;
+    refresh_save_state();
+    if (_mode == "continue" && !has_save) return;
+
     starting_game = true;
     target_mode = _mode;
 
@@ -102,15 +141,35 @@ start_game = function(_mode) {
             with (_g)
             {
                 world_hold = false;
-                if (other.target_room == rm_tutorial)
+                world_freeze = 0;
+                if (other.target_mode == "continue")
                 {
+                    if (!load_run_progress())
+                    {
+                        new_run(1);
+                        give_essential_keys();
+                    }
+                }
+                else if (other.target_mode == "tutorial")
+                {
+                    tut_from_menu = true;
                     tut = undefined;
                     new_run(0);
                 }
                 else
                 {
-                    new_run(1);
-                    give_essential_keys();
+                    tut_from_menu = false;
+                    tut = undefined;
+                    clear_saved_run();
+                    if (other.target_room == rm_tutorial)
+                    {
+                        new_run(0);
+                    }
+                    else
+                    {
+                        new_run(1);
+                        give_essential_keys();
+                    }
                 }
             }
         }
@@ -128,9 +187,9 @@ menus = {
         },
         {
             label   : "CONTINUE",
-            sub     : has_save ? "RESUME ACTIVE SESSION" : "NO SAVED SESSION",
+            sub     : "NO SAVED SESSION",
             type    : "action",
-            enabled : has_save,
+            enabled : false,
             fn      : function() { obj_main_menu.start_game("continue"); }
         },
         {
@@ -216,10 +275,10 @@ go_back = function()
     }
 };
 
-motes = [];
+particles = [];
 for (var i = 0; i < 40; i++)
 {
-    array_push(motes, {
+    array_push(particles, {
         x   : random(menu_w),
         y   : random(menu_h),
         spd : random_range(0.3, 1.1),
@@ -232,3 +291,4 @@ for (var i = 0; i < 40; i++)
 last_mx = device_mouse_x_to_gui(0);
 last_my = device_mouse_y_to_gui(0);
 init_page_springs();
+refresh_save_state();

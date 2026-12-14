@@ -293,7 +293,7 @@ if (obj_game.callout_timer > 0)
     var _cs = 3;
     var _cy2 = GUI_H * 0.28 + sin(blink * 0.12) * 2;
     ui_text_draw_scaled(GUI_W / 2 - ui_text_width(obj_game.callout) * _cs / 2, _cy2, obj_game.callout, _cs, _lit, _ca);
-    ui_text_draw_centred(GUI_W / 2, _cy2 + 6 * _cs + 4, obj_game.callout_sub, c_white, _ca);
+    ui_text_draw_centred_outline(GUI_W / 2, _cy2 + 6 * _cs + 4, obj_game.callout_sub, c_white, _ca);
 }
 
 // ------------------------------------------------------------ key self-test results (debug word SELFTEST)

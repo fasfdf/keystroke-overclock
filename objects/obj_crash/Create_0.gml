@@ -1,3 +1,5 @@
+/// obj_crash: the lose screen, when you get a hit while Overclocked.
+// While this exists the world is held (obj_game Begin Step), so nothing moves behind it.
 enum CRASH_PHASE
 {
     FREEZE,

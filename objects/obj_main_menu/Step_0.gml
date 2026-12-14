@@ -143,9 +143,9 @@ for (var i = 0; i < _n; i++)
     btn_hover[i] = lerp(btn_hover[i], _is_sel ? 1 : 0, 0.42);
 }
 
-for (var i = 0; i < array_length(motes); i++)
+for (var i = 0; i < array_length(particles); i++)
 {
-    var _m = motes[i];
+    var _m = particles[i];
     _m.y -= _m.spd;
     _m.x += sin((t + _m.ph) * 0.03) * 0.3;
     if (_m.y < -8)

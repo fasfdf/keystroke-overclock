@@ -35,9 +35,9 @@ else if (cfg.bg_mode == "GRID")
     draw_vertex(menu_w, menu_h);
     draw_primitive_end();
 
-    for (var i = 0; i < array_length(motes); i++)
+    for (var i = 0; i < array_length(particles); i++)
     {
-        var _m = motes[i];
+        var _m = particles[i];
         draw_set_alpha(_m.a);
         draw_set_colour(merge_colour(cfg.bg_col_grid, cfg.title_col_top, 0.4));
         draw_rectangle(_m.x, _m.y, _m.x + _m.sz, _m.y + _m.sz, false);
@@ -208,7 +208,7 @@ for (var i = 0; i < _n; i++)
     }
 }
 
-var _guide = (current_page == "main") ? "ARROWS / MOUSE: SELECT\n\nENTER: CONFIRM" : "LEFT/RIGHT: ADJUST\n\nESC / BACKSPACE: BACK";
+var _guide = "ARROWS / MOUSE: SELECT\n\nENTER: CONFIRM";
 draw_text_transformed_colour(32, menu_h - 64, _guide, 2, 2, 0, make_colour_rgb(145, 158, 182), make_colour_rgb(145, 158, 182), make_colour_rgb(145, 158, 182), make_colour_rgb(145, 158, 182), 1);
 
 draw_set_colour(c_white);

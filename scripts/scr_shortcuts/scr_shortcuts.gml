@@ -131,7 +131,7 @@ function shortcut_state()
 {
     if (!instance_exists(obj_game) || room == rm_menu) return undefined;
     var _r = obj_game.run;
-    if (!variable_struct_exists(_r, "sc"))
+    if (!variable_struct_exists(_r, "sc") || !is_struct(_r.sc))
     {
         _r.sc = {
             seen        : {},      // shortcut id -> true once its card has been shown this run
@@ -148,6 +148,22 @@ function shortcut_state()
             was_aiming  : false,
             moba_t      : MOBA_PERIOD,
         };
+    }
+    else
+    {
+        if (!variable_struct_exists(_r.sc, "seen") || !is_struct(_r.sc.seen)) _r.sc.seen = {};
+        if (!variable_struct_exists(_r.sc, "announce_t") || !is_struct(_r.sc.announce_t)) _r.sc.announce_t = {};
+        if (!variable_struct_exists(_r.sc, "floor_uses") || !is_struct(_r.sc.floor_uses)) _r.sc.floor_uses = {};
+        if (!variable_struct_exists(_r.sc, "run_uses") || !is_struct(_r.sc.run_uses)) _r.sc.run_uses = {};
+        if (!variable_struct_exists(_r.sc, "shot_count")) _r.sc.shot_count = 0;
+        if (!variable_struct_exists(_r.sc, "copied")) _r.sc.copied = undefined;
+        if (!variable_struct_exists(_r.sc, "erasure")) _r.sc.erasure = 0;
+        if (!variable_struct_exists(_r.sc, "saved_heat")) _r.sc.saved_heat = -1;
+        if (!variable_struct_exists(_r.sc, "history") || !is_array(_r.sc.history)) _r.sc.history = [];
+        if (!variable_struct_exists(_r.sc, "alt_tab_t")) _r.sc.alt_tab_t = 0;
+        if (!variable_struct_exists(_r.sc, "last_aim")) _r.sc.last_aim = -1;
+        if (!variable_struct_exists(_r.sc, "was_aiming")) _r.sc.was_aiming = false;
+        if (!variable_struct_exists(_r.sc, "moba_t")) _r.sc.moba_t = MOBA_PERIOD;
     }
     return _r.sc;
 }
@@ -374,6 +390,7 @@ function shortcut_step(_pl, _input)
 {
     var _st = shortcut_state();
     if (_st == undefined) return;
+    if (!variable_struct_exists(_st, "announce_t") || !is_struct(_st.announce_t)) _st.announce_t = {};
     var _names = variable_struct_get_names(_st.announce_t);
     for (var i = 0; i < array_length(_names); i++) if (_st.announce_t[$ _names[i]] > 0) _st.announce_t[$ _names[i]]--;
 

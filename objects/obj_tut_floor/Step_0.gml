@@ -15,7 +15,7 @@ for (var i = array_length(rooms) - 1; i > cur_room; i--)
 }
 
 // Skip, for players who have finished it before
-if (skip_ok && cur_room == 0 && step <= 1 && keyboard_check_pressed(vk_space)) { skip(); exit; }
+if (skip_ok && !obj_game.tut_from_menu && cur_room == 0 && step <= 1 && keyboard_check_pressed(vk_space)) { skip(); exit; }
 
 // The current step's goal: done opens its door
 if (step < array_length(steps) && goal_met(step))

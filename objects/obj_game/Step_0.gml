@@ -14,7 +14,7 @@ if (!instance_exists(obj_crash) && !instance_exists(obj_board_menu) && !instance
     instance_create_depth(0, 0, -8000, obj_board_menu);
 }
 
-/// Debug give: hold the right mouse button, type a keycap's label ("P", "BKSP", "SHIFT", "RSHIFT", "-"),
+/// Debug give: hold the right mouse button, type a keycap label ("P", "BKSP", "SHIFT", "RSHIFT", "-"),
 /// release. It is collected like a floor pickup (new key at Membrane, or one tier up) and shows its card.
 // Esc, Tab, Enter and Backspace can be pressed directly while holding the button; a lone space means Space.
 // Special words: ALL puts every keycap on the board, CLEAR empties board and stash, KIT gives the old test kit,

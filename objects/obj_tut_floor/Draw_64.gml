@@ -57,7 +57,7 @@ if (done_t > 0)
     var _d = txt.done;
     ui_text_draw_scaled(floor((GUI_W - ui_text_width(_d) * 2) / 2), _y0 + _h + 6, _d, 2, make_colour_rgb(120, 230, 120), min(1, done_t / 20));
 }
-if (skip_ok && cur_room == 0 && step <= 1)
+if (skip_ok && !obj_game.tut_from_menu && cur_room == 0 && step <= 1)
 {
     var _k = txt.skip;
     ui_text_draw_outlined(floor((GUI_W - ui_text_width(_k)) / 2), _y0 + _h + 22, _k, make_colour_rgb(140, 235, 255), c_black);

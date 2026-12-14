@@ -103,6 +103,8 @@ skip = function()
 {
     with (obj_game)
     {
+        tut_from_menu = false;
+        clear_saved_run();
         new_run(1);
         give_essential_keys();
         tut = undefined;
@@ -116,9 +118,27 @@ finish = function()
     ini_open(SAVE_FILE);
     ini_write_real("tutorial", "floor_done", 1);
     ini_close();
+
+    var _from_menu = (instance_exists(obj_game) && obj_game.tut_from_menu);
+
+    if (_from_menu)
+    {
+        with (obj_game)
+        {
+            tut = undefined;
+            tut_from_menu = false;
+            world_hold = false;
+            world_freeze = 0;
+        }
+        ui_return_to_main_menu();
+        return;
+    }
+
     with (obj_game)
     {
+        tut_from_menu = false;
         run.floor_number = 1;
+        run.floor_room = -1;
         run.capacitor = {};
         give_essential_keys();
         tut = undefined;
@@ -126,10 +146,9 @@ finish = function()
         callout_sub = other.txt.floor_1b;
         callout_timer = CALLOUT_FRAMES;
     }
-    obj_game.run.floor_room = -1;
     room_goto(rm_floor);
 };
 
 // The tutorial is played the first time only: once it has been finished, a new game goes straight to Floor 1
 // (debug word TUTORIAL forgets that it was finished). The self-test and difficulty runs go their own way.
-if (skip_ok && !obj_game.selftest_auto && !instance_exists(obj_sim)) skip();
+if (skip_ok && !obj_game.tut_from_menu && !obj_game.selftest_auto && !instance_exists(obj_sim)) skip();

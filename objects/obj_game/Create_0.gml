@@ -9,6 +9,8 @@ if (instance_number(obj_game) > 1)
 
 randomize();
 
+tut_from_menu = false;
+
 /// A new run: empty board, empty stash ("Starting state"). _floor: 0 = the tutorial floor.
 new_run = function(_floor = 1)
 {
@@ -34,6 +36,197 @@ new_run = function(_floor = 1)
     // run.sc (shortcut memory) is made on first use by shortcut_state().
 };
 
+clone_board_slots = function(_src_board)
+{
+    var _arr = board_new();
+    if (!is_array(_src_board)) return _arr;
+    var _n = min(array_length(_arr), array_length(_src_board));
+    for (var i = 0; i < _n; i++)
+    {
+        var _slot = _src_board[i];
+        if (is_struct(_slot))
+        {
+            _arr[i] = {
+                key  : variable_struct_exists(_slot, "key") ? string(_slot.key) : "",
+                tier : variable_struct_exists(_slot, "tier") ? real(_slot.tier) : 1
+            };
+        }
+    }
+    return _arr;
+};
+
+clone_keycap_list = function(_src_list)
+{
+    var _arr = [];
+    if (!is_array(_src_list)) return _arr;
+    for (var i = 0; i < array_length(_src_list); i++)
+    {
+        var _item = _src_list[i];
+        if (is_struct(_item))
+        {
+            array_push(_arr, {
+                key  : variable_struct_exists(_item, "key") ? string(_item.key) : "",
+                tier : variable_struct_exists(_item, "tier") ? real(_item.tier) : 1
+            });
+        }
+    }
+    return _arr;
+};
+
+has_saved_run = function()
+{
+    ini_open(SAVE_FILE);
+    var _ok = (ini_read_real("active_save", "exists", 0) == 1) && (ini_read_real("active_save", "floor_number", 0) >= 1) && (ini_read_string("active_save", "data_b64", "") != "");
+    ini_close();
+    return _ok;
+};
+
+saved_run_floor = function()
+{
+    ini_open(SAVE_FILE);
+    var _fl = ini_read_real("active_save", "floor_number", 0);
+    ini_close();
+    return _fl;
+};
+
+clear_saved_run = function()
+{
+    ini_open(SAVE_FILE);
+    ini_write_real("active_save", "exists", 0);
+    ini_write_real("active_save", "floor_number", 0);
+    ini_write_string("active_save", "data_b64", "");
+    ini_close();
+};
+
+save_run_progress = function()
+{
+    if (!variable_instance_exists(id, "run") || !is_struct(run)) return;
+    if (run.floor_number < 1) return;
+
+    var _st = shortcut_state();
+    var _sc_copy = {
+        floor_uses : variable_struct_exists(_st, "floor_uses") ? variable_clone(_st.floor_uses) : {},
+        history    : variable_struct_exists(_st, "history") ? variable_clone(_st.history) : []
+    };
+    if (variable_struct_exists(_st, "unlocked")) _sc_copy.unlocked = variable_clone(_st.unlocked);
+    if (variable_struct_exists(_st, "seen")) _sc_copy.seen = variable_clone(_st.seen);
+
+    var _payload = {
+        seed            : run.seed,
+        floor_number    : run.floor_number,
+        board           : clone_board_slots(run.board),
+        stash           : clone_keycap_list(run.stash),
+        nkro_seen       : run.nkro_seen,
+        pickups         : run.pickups,
+        capacitor       : is_struct(run.capacitor) ? variable_clone(run.capacitor) : {},
+        scrap           : run.scrap,
+        kiosk_rerolls   : run.kiosk_rerolls,
+        copier_uses     : run.copier_uses,
+        floor_seed_used : run.floor_seed_used,
+        time            : run.time,
+        kills           : run.kills,
+        best_saved      : run.best_saved,
+        sc              : _sc_copy,
+        callout_uses    : is_struct(callout_uses) ? variable_clone(callout_uses) : {},
+        test_fires      : test_fires
+    };
+
+    var _json = json_stringify(_payload);
+    var _b64 = base64_encode(_json);
+
+    ini_open(SAVE_FILE);
+    ini_write_real("active_save", "exists", 1);
+    ini_write_real("active_save", "floor_number", run.floor_number);
+    ini_write_string("active_save", "data_b64", _b64);
+    ini_close();
+    save_best(run.floor_number);
+};
+
+load_run_progress = function()
+{
+    ini_open(SAVE_FILE);
+    var _exists = (ini_read_real("active_save", "exists", 0) == 1);
+    var _b64 = ini_read_string("active_save", "data_b64", "");
+    ini_close();
+
+    if (!_exists || _b64 == "") return false;
+
+    var _json = "";
+    try
+    {
+        _json = base64_decode(_b64);
+    }
+    catch (_err)
+    {
+        return false;
+    }
+
+    if (!is_string(_json) || string_length(_json) < 2) return false;
+
+    var _data = undefined;
+    try
+    {
+        _data = json_parse(_json);
+    }
+    catch (_err)
+    {
+        return false;
+    }
+
+    if (!is_struct(_data)) return false;
+
+    var _fl = variable_struct_exists(_data, "floor_number") ? max(1, real(_data.floor_number)) : 1;
+    new_run(_fl);
+
+    run.seed            = variable_struct_exists(_data, "seed") ? _data.seed : random_get_seed();
+    run.floor_number    = _fl;
+    run.board           = variable_struct_exists(_data, "board") ? clone_board_slots(_data.board) : board_new();
+    run.stash           = variable_struct_exists(_data, "stash") ? clone_keycap_list(_data.stash) : [];
+    run.nkro_seen       = variable_struct_exists(_data, "nkro_seen") ? bool(_data.nkro_seen) : false;
+    run.pickups         = variable_struct_exists(_data, "pickups") ? _data.pickups : 0;
+    run.capacitor       = variable_struct_exists(_data, "capacitor") && is_struct(_data.capacitor) ? variable_clone(_data.capacitor) : {};
+    run.scrap           = variable_struct_exists(_data, "scrap") ? _data.scrap : 0;
+    run.kiosk_rerolls   = 0;
+    run.copier_uses     = variable_struct_exists(_data, "copier_uses") ? _data.copier_uses : 0;
+    run.seed_override   = -1;
+    run.floor_seed_used = variable_struct_exists(_data, "floor_seed_used") ? _data.floor_seed_used : 0;
+    run.time            = variable_struct_exists(_data, "time") ? _data.time : 0;
+    run.kills           = variable_struct_exists(_data, "kills") ? _data.kills : 0;
+    run.best_saved      = variable_struct_exists(_data, "best_saved") ? bool(_data.best_saved) : false;
+    run.floor_room      = -1;
+
+    if (variable_struct_exists(_data, "sc") && is_struct(_data.sc))
+    {
+        run.sc = variable_clone(_data.sc);
+        if (!variable_struct_exists(run.sc, "seen") || !is_struct(run.sc.seen)) run.sc.seen = {};
+        run.sc.announce_t = {};
+        run.sc.floor_uses = {};
+        if (!variable_struct_exists(run.sc, "run_uses") || !is_struct(run.sc.run_uses)) run.sc.run_uses = {};
+        if (!variable_struct_exists(run.sc, "shot_count")) run.sc.shot_count = 0;
+        if (!variable_struct_exists(run.sc, "copied")) run.sc.copied = undefined;
+        if (!variable_struct_exists(run.sc, "erasure")) run.sc.erasure = 0;
+        if (!variable_struct_exists(run.sc, "saved_heat")) run.sc.saved_heat = -1;
+        run.sc.history = [];
+        run.sc.alt_tab_t = 0;
+        run.sc.last_aim = -1;
+        run.sc.was_aiming = false;
+        run.sc.moba_t = MOBA_PERIOD;
+    }
+
+    callout_uses = variable_struct_exists(_data, "callout_uses") && is_struct(_data.callout_uses) ? variable_clone(_data.callout_uses) : {};
+    test_fires = variable_struct_exists(_data, "test_fires") ? _data.test_fires : 0;
+    tut = undefined;
+    tut_from_menu = false;
+    world_hold = false;
+    world_freeze = 0;
+    debug_typing = false;
+    menu_cooldown = 0;
+    callout_timer = 0;
+    debug_toast_timer = 0;
+
+    return true;
+};
+
 /// A floor starts (first frame with a player in a new room, and after a restart): once-per-floor uses reset,
 /// jammed copies stay jammed until an encounter is cleared, and Win offers its pick of three.
 floor_begin = function()
@@ -43,6 +236,10 @@ floor_begin = function()
     var _st = shortcut_state();
     _st.floor_uses = {};
     _st.history = [];
+    if (room == rm_floor && run.floor_number >= 1)
+    {
+        save_run_progress();
+    }
     if (board_has_tag("FLOOR_PICK_3") && !instance_exists(obj_choice))
     {
         instance_create_depth(0, 0, -8500, obj_choice, { mode : "win", options : choice_roll_keys(WIN_CHOICES, ""), tier : 1 });
@@ -117,6 +314,8 @@ restart_run = function()
         with (obj_tut_floor) retry_room();
         return;
     }
+    clear_saved_run();
+    tut_from_menu = false;
     new_run();
     give_essential_keys();
     audio_stop_all();

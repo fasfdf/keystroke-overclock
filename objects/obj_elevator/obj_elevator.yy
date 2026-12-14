@@ -31,7 +31,10 @@
   "resourceType":"GMObject",
   "resourceVersion":"2.0",
   "solid":false,
-  "spriteId":{"name":"spr_elevator","path":"sprites/spr_elevator/spr_elevator.yy",},
+  "spriteId":{
+    "name":"spr_elevator",
+    "path":"sprites/spr_elevator/spr_elevator.yy",
+  },
   "spriteMaskId":null,
   "visible":true,
 }
